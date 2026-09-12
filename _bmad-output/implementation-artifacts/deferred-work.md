@@ -157,3 +157,17 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-5-publisher-write-and-cleanup.md`
   summary: No Vue mount tests for Add Book / Book Detail publisher payload or Classify who-prefill.
   evidence: Repo frontend runner is utils-only; API tests post publisher_name directly. Same missing-component-runner gap as 1.2.
+
+## Deferred from: code review of spec-add-book-page.md (2026-09-02)
+
+- source_spec: `/Users/davinderpalrehal/Projects/pothi-parivaar/_bmad-output/implementation-artifacts/spec-add-book-page.md`
+  summary: Add Book page still lives in AddBookDialog.vue with a nested primary toolbar.
+  evidence: Conversion was scoped to drop v-dialog, not rename the SFC or restyle chrome; dual primary bars are leftover from the modal header.
+
+- source_spec: `/Users/davinderpalrehal/Projects/pothi-parivaar/_bmad-output/implementation-artifacts/spec-add-book-page.md`
+  summary: No Vue mount/E2E tests for save, ISBN lookup, discard-on-leave, or live scroll above the bottom nav.
+  evidence: Repo has only node:test source contracts in addBookView.test.js; adding a component runner is Ask First (new npm deps). Browser MCP was unavailable this session.
+
+- source_spec: `/Users/davinderpalrehal/Projects/pothi-parivaar/_bmad-output/implementation-artifacts/spec-add-book-page.md`
+  summary: handleBookSaved still merges into selectedBook on every add-book saved emit, including Save & Add Next.
+  evidence: Pre-existing refresh helper shared with Book Detail; persist still emits saved with no created-book payload.
