@@ -432,6 +432,9 @@ def test_migrate_schema_adds_publisher_id_to_legacy_book():
         assert "cutter_number" in column_names
         assert "language" in column_names
         assert "additional_languages" in column_names
+        assert "subject_topic" in column_names
+        assert "shelf_who" in column_names
+        assert "classification_status" in column_names
 
         index_names = {
             row[0]

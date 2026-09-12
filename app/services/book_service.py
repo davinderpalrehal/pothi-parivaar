@@ -17,6 +17,7 @@ from app.models import (
     ReadingSession,
 )
 from app.services.location_service import upsert_location
+from app.services.shelf_key import format_shelf_key
 from app.services.honorific_service import load_enabled_honorifics
 from app.services.name_rules import (
     AuthorName,
@@ -206,6 +207,17 @@ def to_book_read(session: Session, book: Book) -> BookRead:
         cutter_number=book.cutter_number,
         language=book.language,
         additional_languages=book.additional_languages,
+        subject_topic=book.subject_topic,
+        shelf_who=book.shelf_who,
+        classification_status=book.classification_status,
+        shelf_key=format_shelf_key(
+            book.lcc_call_number,
+            book.subject_topic,
+            book.language,
+            book.shelf_who,
+            book.publication_year,
+            book.cutter_number,
+        ),
     )
 
 

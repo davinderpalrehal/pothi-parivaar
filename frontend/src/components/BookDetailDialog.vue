@@ -183,13 +183,13 @@
                 {{ book.page_count }} pages
               </v-chip>
               <v-chip
-                v-if="book.lcc_call_number && book.cutter_number"
+                v-if="shelfKeyDisplay"
                 size="small"
-                color="indigo"
-                variant="tonal"
+                :color="isProvisionalKey ? 'amber' : 'indigo'"
+                :variant="isProvisionalKey ? 'outlined' : 'tonal'"
                 prepend-icon="mdi-pound-box-outline"
               >
-                {{ book.lcc_call_number }} {{ book.cutter_number }}
+                {{ shelfKeyDisplay }}
               </v-chip>
               <v-btn
                 size="x-small"
@@ -343,6 +343,7 @@ import AuthorRows from './AuthorRows.vue'
 import ClassifySuggestDialog from './ClassifySuggestDialog.vue'
 import { authorsPayload, emptyAuthorRow, hasIncompleteAuthorRows, hydrateAuthorRows } from '../utils/authors'
 import { LANGUAGE_OPTIONS, languageDetailLabel, languageRule, normalizeLanguage } from '../utils/languages'
+import { formatShelfKey, isProvisional } from '../utils/shelfKey'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -450,8 +451,10 @@ const languageDisplay = computed(() =>
   languageDetailLabel(props.book?.language, props.book?.additional_languages)
 )
 
+const shelfKeyDisplay = computed(() => props.book?.shelf_key || formatShelfKey(props.book))
+const isProvisionalKey = computed(() => isProvisional(props.book))
 const alreadyClassified = computed(
-  () => !!(props.book?.lcc_call_number && props.book?.cutter_number)
+  () => !!(props.book?.classification_status || (props.book?.lcc_call_number && props.book?.cutter_number))
 )
 
 function emptyEditForm() {

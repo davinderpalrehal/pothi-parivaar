@@ -126,6 +126,29 @@ def migrate_schema(db_engine: Engine) -> None:
                 connection.exec_driver_sql(
                     "ALTER TABLE book ADD COLUMN additional_languages VARCHAR"
                 )
+            if "subject_topic" not in book_columns:
+                connection.exec_driver_sql(
+                    "ALTER TABLE book ADD COLUMN subject_topic VARCHAR"
+                )
+            if "shelf_who" not in book_columns:
+                connection.exec_driver_sql(
+                    "ALTER TABLE book ADD COLUMN shelf_who VARCHAR"
+                )
+            if "classification_status" not in book_columns:
+                connection.exec_driver_sql(
+                    "ALTER TABLE book ADD COLUMN classification_status VARCHAR"
+                )
+            connection.exec_driver_sql(
+                """
+                UPDATE book
+                SET classification_status = 'provisional'
+                WHERE classification_status IS NULL
+                  AND lcc_call_number IS NOT NULL
+                  AND TRIM(lcc_call_number) != ''
+                  AND cutter_number IS NOT NULL
+                  AND TRIM(cutter_number) != ''
+                """
+            )
             connection.exec_driver_sql(
                 "CREATE INDEX IF NOT EXISTS ix_book_lcc_call_number ON book (lcc_call_number)"
             )
@@ -134,6 +157,12 @@ def migrate_schema(db_engine: Engine) -> None:
             )
             connection.exec_driver_sql(
                 "CREATE INDEX IF NOT EXISTS ix_book_language ON book (language)"
+            )
+            connection.exec_driver_sql(
+                "CREATE INDEX IF NOT EXISTS ix_book_subject_topic ON book (subject_topic)"
+            )
+            connection.exec_driver_sql(
+                "CREATE INDEX IF NOT EXISTS ix_book_classification_status ON book (classification_status)"
             )
         bookauthor_table = connection.exec_driver_sql(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='bookauthor'"

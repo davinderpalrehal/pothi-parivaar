@@ -1,5 +1,5 @@
 <template>
-  <v-dialog :model-value="modelValue" @update:model-value="handleModelValue" max-width="480" persistent>
+  <v-dialog :model-value="modelValue" @update:model-value="handleModelValue" max-width="520" persistent>
     <v-card v-if="book">
       <v-toolbar color="primary" density="compact">
         <v-toolbar-title class="text-subtitle-1 font-weight-bold">
@@ -17,8 +17,8 @@
 
         <template v-else-if="needsAuthorChoice">
           <v-alert type="info" variant="tonal" density="compact" class="mb-3">
-            This book has multiple authors. Pick the one the shelf key should be
-            based on.
+            This book has multiple authors. Pick whose name should be the
+            tie-break on the shelf key.
           </v-alert>
           <v-radio-group v-model="selectedAuthorId" hide-details>
             <v-radio
@@ -37,15 +37,7 @@
             variant="tonal"
             density="compact"
             class="mb-3"
-            text="Nothing in this book's title or genres matched the classification table, so the LCC class below is only a fallback. Please set it yourself before confirming."
-          ></v-alert>
-          <v-alert
-            v-else-if="alreadyClassified"
-            type="info"
-            variant="tonal"
-            density="compact"
-            class="mb-3"
-            text="Suggested from the book's current title, genres, and authors. Confirm to replace the saved shelf key."
+            text="Nothing in the title or genres matched, so the LCC class is only a fallback. Leave the topic blank if you are unsure — an adult can refine it later."
           ></v-alert>
           <v-alert
             v-else
@@ -53,26 +45,50 @@
             variant="tonal"
             density="compact"
             class="mb-3"
-            text="Review the suggested shelf key, edit if needed, then confirm to save it."
+            text="Subject first, then language, then who wrote or published it, then year. Kids can save a provisional guess; an adult confirms it."
           ></v-alert>
+
           <v-row density="compact">
             <v-col cols="12" sm="6">
               <v-text-field
                 v-model="editableLcc"
-                label="LCC Class"
+                label="LCC class"
                 variant="outlined"
                 density="comfortable"
+                hint="Broad neighborhood, e.g. BL2017"
+                persistent-hint
               ></v-text-field>
             </v-col>
             <v-col cols="12" sm="6">
-              <v-text-field
-                v-model="editableCutter"
-                label="Cutter Number"
+              <v-select
+                v-model="editableTopic"
+                :items="topicItems"
+                item-title="label"
+                item-value="code"
+                label="Topic (optional)"
                 variant="outlined"
                 density="comfortable"
+                clearable
+                hint="Skip if you are not sure yet"
+                persistent-hint
+              ></v-select>
+            </v-col>
+            <v-col cols="12">
+              <v-text-field
+                v-model="editableWho"
+                label="Author or institution"
+                variant="outlined"
+                density="comfortable"
+                hint="Tie-break only — a person or a publishing house"
+                persistent-hint
               ></v-text-field>
             </v-col>
           </v-row>
+
+          <div v-if="previewKey" class="text-body-2 mt-3">
+            Badge:
+            <strong>{{ previewKey }}</strong>
+          </div>
         </template>
 
         <v-alert v-if="errorText" type="error" variant="tonal" density="compact" class="mt-2">
@@ -94,16 +110,26 @@
         >
           Suggest
         </v-btn>
-        <v-btn
-          v-else
-          color="primary"
-          variant="flat"
-          :disabled="!editableLcc.trim() || !editableCutter.trim()"
-          :loading="isSaving"
-          @click="confirm"
-        >
-          {{ alreadyClassified ? 'Replace shelf key' : 'Confirm' }}
-        </v-btn>
+        <template v-else>
+          <v-btn
+            color="amber-darken-2"
+            variant="tonal"
+            :disabled="!editableLcc.trim()"
+            :loading="isSaving"
+            @click="save('provisional')"
+          >
+            Save provisional
+          </v-btn>
+          <v-btn
+            color="primary"
+            variant="flat"
+            :disabled="!editableLcc.trim()"
+            :loading="isSaving"
+            @click="save('confirmed')"
+          >
+            Confirm
+          </v-btn>
+        </template>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -113,6 +139,7 @@
 import { computed, ref, watch } from 'vue'
 import api from '../services/api'
 import { hasNoClassSignal as classSourceHasNoSignal } from '../utils/classification'
+import { formatShelfKey, SUBJECT_TOPICS } from '../utils/shelfKey'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -128,19 +155,46 @@ const authorChoices = ref([])
 const selectedAuthorId = ref(null)
 const editableLcc = ref('')
 const editableCutter = ref('')
+const editableTopic = ref(null)
+const editableWho = ref('')
 const errorText = ref('')
-// Set by a completed suggest fetch (never copied from stored LCC/Cutter).
 const classSource = ref('')
 
+const topicItems = SUBJECT_TOPICS
 const hasNoClassSignal = computed(() => classSourceHasNoSignal(classSource.value))
-const alreadyClassified = computed(
-  () => !!(props.book?.lcc_call_number && props.book?.cutter_number)
+const previewKey = computed(() =>
+  formatShelfKey({
+    lcc_call_number: editableLcc.value,
+    subject_topic: editableTopic.value,
+    language: props.book?.language,
+    shelf_who: editableWho.value,
+    publication_year: props.book?.publication_year,
+    cutter_number: editableCutter.value,
+  })
 )
 
 function authorDisplayName(author) {
   return [author.first_name, author.middle_name, author.last_name]
     .filter((part) => part && part.trim())
     .join(' ')
+}
+
+function lastNameOf(author) {
+  const last = (author.last_name || '').trim()
+  if (last && last !== ' ') return last
+  return (author.first_name || '').trim()
+}
+
+function defaultWho() {
+  const authors = props.book?.authors || []
+  if (authors.length === 1) return lastNameOf(authors[0])
+  if (selectedAuthorId.value) {
+    const match = authors.find((item) => item.id === selectedAuthorId.value)
+    if (match) return lastNameOf(match)
+  }
+  if (props.book?.shelf_who) return props.book.shelf_who
+  if (props.book?.publisher?.name) return props.book.publisher.name
+  return ''
 }
 
 function errorMessage(err, fallback) {
@@ -158,6 +212,8 @@ function resetState() {
   selectedAuthorId.value = null
   editableLcc.value = ''
   editableCutter.value = ''
+  editableTopic.value = props.book?.subject_topic || null
+  editableWho.value = ''
   errorText.value = ''
   classSource.value = ''
 }
@@ -166,8 +222,6 @@ async function fetchSuggestion(primaryAuthorId = null) {
   if (!props.book) return
   isLoading.value = true
   errorText.value = ''
-  // Cleared up front: a re-fetch that fails (e.g. the 422 author re-pick)
-  // must not leave the previous fetch's warning standing next to the error.
   classSource.value = ''
   try {
     const res = await api.suggestClassification(props.book.id, primaryAuthorId)
@@ -175,6 +229,9 @@ async function fetchSuggestion(primaryAuthorId = null) {
     editableLcc.value = res.data.lcc_call_number
     editableCutter.value = res.data.cutter_number
     classSource.value = res.data.class_source || ''
+    if (primaryAuthorId) selectedAuthorId.value = primaryAuthorId
+    editableWho.value = props.book.shelf_who || defaultWho()
+    if (props.book.subject_topic) editableTopic.value = props.book.subject_topic
   } catch (err) {
     const detail = err?.response?.data?.detail
     if (err?.response?.status === 422 && detail?.authors) {
@@ -189,14 +246,17 @@ async function fetchSuggestion(primaryAuthorId = null) {
   }
 }
 
-async function confirm() {
+async function save(status) {
   if (!props.book || isSaving.value) return
   isSaving.value = true
   errorText.value = ''
   try {
     const res = await api.updateBook(props.book.id, {
       lcc_call_number: editableLcc.value.trim(),
-      cutter_number: editableCutter.value.trim(),
+      cutter_number: editableCutter.value.trim() || undefined,
+      subject_topic: editableTopic.value || '',
+      shelf_who: editableWho.value.trim(),
+      classification_status: status,
     })
     emit('refresh', res.data)
     emit('update:modelValue', false)

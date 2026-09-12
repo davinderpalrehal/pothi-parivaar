@@ -43,8 +43,8 @@
         <v-chip
           v-if="callNumberDisplay"
           size="x-small"
-          color="indigo"
-          variant="tonal"
+          :color="isProvisionalKey ? 'amber' : 'indigo'"
+          :variant="isProvisionalKey ? 'outlined' : 'tonal'"
           prepend-icon="mdi-pound-box-outline"
         >
           {{ callNumberDisplay }}
@@ -102,6 +102,7 @@
 <script setup>
 import { computed } from 'vue'
 import { languageChipLabel } from '../utils/languages'
+import { formatShelfKey, isProvisional } from '../utils/shelfKey'
 
 const props = defineProps({
   book: {
@@ -123,10 +124,8 @@ const locationDisplay = computed(() => {
   return parts.length > 0 ? parts.join(' / ') : null
 })
 
-const callNumberDisplay = computed(() => {
-  if (!props.book.lcc_call_number || !props.book.cutter_number) return null
-  return `${props.book.lcc_call_number} ${props.book.cutter_number}`
-})
+const callNumberDisplay = computed(() => props.book.shelf_key || formatShelfKey(props.book))
+const isProvisionalKey = computed(() => isProvisional(props.book))
 
 const languageDisplay = computed(() =>
   languageChipLabel(props.book.language, props.book.additional_languages)

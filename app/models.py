@@ -3,6 +3,12 @@ from typing import Literal, Optional
 from pydantic import field_validator
 from sqlmodel import SQLModel, Field
 
+from app.services.shelf_key import (
+    normalize_shelf_who,
+    normalize_status,
+    normalize_topic,
+)
+
 
 # ==============================================================================
 # Database Table Models
@@ -43,6 +49,9 @@ class Book(SQLModel, table=True):
     # Human-entered language, never inferred
     language: Optional[str] = Field(default=None, index=True)
     additional_languages: Optional[str] = None
+    subject_topic: Optional[str] = Field(default=None, index=True)
+    shelf_who: Optional[str] = None
+    classification_status: Optional[str] = Field(default=None, index=True)
 
 
 
@@ -210,6 +219,9 @@ class BookUpdate(SQLModel):
     cutter_number: Optional[str] = None
     language: Optional[str] = None
     additional_languages: Optional[str] = None
+    subject_topic: Optional[str] = None
+    shelf_who: Optional[str] = None
+    classification_status: Optional[str] = None
 
     @field_validator("language")
     @classmethod
@@ -220,6 +232,21 @@ class BookUpdate(SQLModel):
     @classmethod
     def validate_additional_languages(cls, value: Optional[str]) -> Optional[str]:
         return normalize_additional_languages(value)
+
+    @field_validator("subject_topic")
+    @classmethod
+    def validate_subject_topic(cls, value: Optional[str]) -> Optional[str]:
+        return normalize_topic(value)
+
+    @field_validator("shelf_who")
+    @classmethod
+    def validate_shelf_who(cls, value: Optional[str]) -> Optional[str]:
+        return normalize_shelf_who(value)
+
+    @field_validator("classification_status")
+    @classmethod
+    def validate_classification_status(cls, value: Optional[str]) -> Optional[str]:
+        return normalize_status(value)
 
 
 class BookRead(SQLModel):
@@ -244,6 +271,10 @@ class BookRead(SQLModel):
     cutter_number: Optional[str] = None
     language: Optional[str] = None
     additional_languages: Optional[str] = None
+    subject_topic: Optional[str] = None
+    shelf_who: Optional[str] = None
+    classification_status: Optional[str] = None
+    shelf_key: Optional[str] = None
 
 
 class ClassificationSuggestRequest(SQLModel):
