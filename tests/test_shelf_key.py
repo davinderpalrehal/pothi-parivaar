@@ -96,6 +96,20 @@ def test_put_provisional_then_confirm(client: TestClient):
     assert confirmed.json()["classification_status"] == CLASSIFICATION_CONFIRMED
 
 
+def test_house_only_book_exposes_publisher_for_who(client: TestClient):
+    created = client.post(
+        "/api/v1/books",
+        json={"title": "Tracts", "publisher_name": "Sikh Missionary College"},
+    )
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert body["authors"] == []
+    assert body["publisher"]["name"] == "Sikh Missionary College"
+    fetched = client.get(f"/api/v1/books/{body['id']}")
+    assert fetched.json()["publisher"]["name"] == "Sikh Missionary College"
+    assert fetched.json()["shelf_who"] is None
+
+
 def test_reject_unknown_status(client: TestClient):
     created = client.post("/api/v1/books", json={"title": "X"}).json()
     res = client.put(
