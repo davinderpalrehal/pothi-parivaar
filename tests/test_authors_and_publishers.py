@@ -8,6 +8,7 @@ from app.database import get_session, migrate_schema
 from app.models import Author, Book, BookAuthor, Honorific, Publisher
 from app.services.author_migration import migrate_book_author_strings
 from app.services.honorific_service import seed_honorifics_if_empty
+from app.services.publisher_cleanup import migrate_house_authors_to_publishers
 
 test_engine = create_engine(
     "sqlite:///:memory:",
@@ -143,6 +144,168 @@ def test_reuse_author_and_publisher_records(client: TestClient, session: Session
     assert first.json()["publisher"]["id"] == second.json()["publisher"]["id"]
     assert session.exec(select(Author)).all().__len__() == 1
     assert session.exec(select(Publisher)).all().__len__() == 1
+
+
+def test_publisher_reuse_is_case_insensitive(client: TestClient, session: Session):
+    first = client.post(
+        "/api/v1/books",
+        json={"title": "Book One", "publisher_name": "harper collins"},
+    )
+    second = client.post(
+        "/api/v1/books",
+        json={"title": "Book Two", "publisher_name": "Harper Collins"},
+    )
+    assert first.status_code == 201, first.text
+    assert second.status_code == 201, second.text
+    assert first.json()["publisher"]["id"] == second.json()["publisher"]["id"]
+    assert first.json()["publisher"]["name"] == "harper collins"
+    assert second.json()["publisher"]["name"] == "harper collins"
+    assert session.exec(select(Publisher)).all().__len__() == 1
+
+
+def test_clear_publisher_name_unsets_publisher(client: TestClient):
+    created = client.post(
+        "/api/v1/books",
+        json={"title": "Has House", "publisher_name": "Nat Geo"},
+    )
+    book_id = created.json()["id"]
+    cleared = client.put(f"/api/v1/books/{book_id}", json={"publisher_name": ""})
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["publisher"] is None
+    fetched = client.get(f"/api/v1/books/{book_id}")
+    assert fetched.json()["publisher"] is None
+
+
+def _link_author(session: Session, book: Book, author: Author, order: int = 0) -> None:
+    session.add(BookAuthor(book_id=book.id, author_id=author.id, display_order=order))
+
+
+def test_cleanup_maps_college_variants_and_is_idempotent(session: Session):
+    college_a = Author(first_name="Sikh", middle_name="Missionary", last_name="College")
+    college_b = Author(first_name="Sikh Missionary College", last_name="(Regd.)")
+    person = Author(first_name="Davinder", last_name="Singh")
+    unknown = Author(first_name="Unknown", last_name="Author")
+    session.add(college_a)
+    session.add(college_b)
+    session.add(person)
+    session.add(unknown)
+    house_only = Book(
+        title="House Only",
+        author="S. College",
+        classification_status="provisional",
+        lcc_call_number="BL2017",
+    )
+    person_and_house = Book(title="Both", author="D. Singh, S. College")
+    leftover_person_book = Book(title="Person Book", author="D. Singh")
+    unknown_book = Book(title="Unknown", author="U. Author")
+    session.add(house_only)
+    session.add(person_and_house)
+    session.add(leftover_person_book)
+    session.add(unknown_book)
+    session.flush()
+    _link_author(session, house_only, college_a)
+    _link_author(session, person_and_house, person, 0)
+    _link_author(session, person_and_house, college_b, 1)
+    _link_author(session, leftover_person_book, person, 0)
+    _link_author(session, unknown_book, unknown)
+    session.commit()
+
+    first = migrate_house_authors_to_publishers(session)
+    second = migrate_house_authors_to_publishers(session)
+    assert first >= 2
+    assert second == 0
+
+    session.expire_all()
+    publishers = session.exec(select(Publisher)).all()
+    assert [p.name for p in publishers] == ["Sikh Missionary College"]
+    house_only = session.get(Book, house_only.id)
+    assert house_only.publisher_id == publishers[0].id
+    assert house_only.shelf_who == "Sikh Missionary College"
+    assert house_only.classification_status == "provisional"
+    assert house_only.lcc_call_number == "BL2017"
+    assert session.exec(select(BookAuthor).where(BookAuthor.book_id == house_only.id)).all() == []
+
+    person_and_house = session.get(Book, person_and_house.id)
+    assert person_and_house.publisher_id == publishers[0].id
+    remaining = session.exec(
+        select(Author)
+        .join(BookAuthor, BookAuthor.author_id == Author.id)
+        .where(BookAuthor.book_id == person_and_house.id)
+    ).all()
+    assert [(a.first_name, a.last_name) for a in remaining] == [("Davinder", "Singh")]
+    assert not (person_and_house.shelf_who or "").strip()
+
+    leftover_links = session.exec(
+        select(BookAuthor).where(BookAuthor.book_id == leftover_person_book.id)
+    ).all()
+    assert len(leftover_links) == 1
+    assert session.get(Author, leftover_links[0].author_id).last_name == "Singh"
+
+    unknown_links = session.exec(
+        select(BookAuthor).where(BookAuthor.book_id == unknown_book.id)
+    ).all()
+    assert len(unknown_links) == 1
+    assert session.get(Author, unknown_links[0].author_id).first_name == "Unknown"
+
+    leftover_house_authors = session.exec(
+        select(Author).where(Author.last_name.in_(["College", "(Regd.)"]))
+    ).all()
+    assert leftover_house_authors == []
+
+
+def test_cleanup_keeps_existing_publisher_and_maps_harpercollins_token(session: Session):
+    from app.services.publisher_cleanup import canonical_publisher_for_author
+
+    glued = Author(first_name="HarperCollins", last_name=" ")
+    assert canonical_publisher_for_author(glued) == "HarperCollins"
+
+    existing = Publisher(name="Nat Geo")
+    house = Author(first_name="Sikh", middle_name="Missionary", last_name="College")
+    session.add(existing)
+    session.add(house)
+    session.flush()
+    book = Book(title="Already published", author="S. College", publisher_id=existing.id)
+    session.add(book)
+    session.flush()
+    _link_author(session, book, house)
+    session.commit()
+
+    migrate_house_authors_to_publishers(session)
+    session.expire_all()
+    book = session.get(Book, book.id)
+    assert book.publisher_id == existing.id
+    assert session.exec(select(BookAuthor).where(BookAuthor.book_id == book.id)).all() == []
+
+
+def test_migrate_schema_runs_publisher_cleanup():
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        author = Author(first_name="Sikh", middle_name="Missionary", last_name="College")
+        session.add(author)
+        session.flush()
+        book = Book(title="Tracts", author="S. College")
+        session.add(book)
+        session.flush()
+        session.add(BookAuthor(book_id=book.id, author_id=author.id, display_order=0))
+        session.commit()
+        book_id = book.id
+
+    migrate_schema(engine)
+
+    with Session(engine) as session:
+        book = session.get(Book, book_id)
+        publisher = session.exec(select(Publisher)).first()
+        assert publisher.name == "Sikh Missionary College"
+        assert book.publisher_id == publisher.id
+        assert book.shelf_who == "Sikh Missionary College"
+        assert session.exec(select(BookAuthor).where(BookAuthor.book_id == book.id)).all() == []
+        assert session.exec(select(Author)).all() == []
+    SQLModel.metadata.drop_all(engine)
 
 
 def test_search_matches_first_name_and_short_form(client: TestClient):

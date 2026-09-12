@@ -80,7 +80,11 @@ def get_or_create_author(session: Session, name: AuthorName) -> Author:
 
 
 def get_or_create_publisher(session: Session, name: str) -> Publisher:
-    existing = session.exec(select(Publisher).where(Publisher.name == name)).first()
+    existing = session.exec(
+        select(Publisher)
+        .where(func.lower(Publisher.name) == name.lower())
+        .order_by(Publisher.id)
+    ).first()
     if existing:
         return existing
     publisher = Publisher(name=name)

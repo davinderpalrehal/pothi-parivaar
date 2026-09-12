@@ -149,3 +149,11 @@
 - source_spec: `/Users/davinderpalrehal/Projects/pothi-parivaar/_bmad-output/implementation-artifacts/spec-catalog-language-filter.md`
   summary: No executable verification for any App.vue filter behavior — the language param assembly, the two loadLanguageOptions refresh hooks, and the new stale-selection clear are all verified only by reading the code and by hand.
   evidence: Pure helpers in languages.js are covered by node:test (48 tests), but nothing mounts App.vue, so `Object.assign(params, languageFilterParams(...))` could be replaced with `params.language = languageFilter.value` and the whole suite would stay green. Acceptance criterion "counts reflect the change without a page reload" has no automated check at all. This is a third instance of the repo-wide missing-component-runner gap already recorded from the 2.1 and 1.2 reviews, not a new root cause.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-5-publisher-write-and-cleanup.md`
+  summary: Catalog cards, keyword search, and Hermes never show or match publisher name.
+  evidence: House-only books still have an empty author subtitle; only Book Detail renders publisher. Pre-existing surfaces, not required by CAP-8 write UI.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-5-publisher-write-and-cleanup.md`
+  summary: No Vue mount tests for Add Book / Book Detail publisher payload or Classify who-prefill.
+  evidence: Repo frontend runner is utils-only; API tests post publisher_name directly. Same missing-component-runner gap as 1.2.

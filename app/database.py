@@ -3,6 +3,7 @@ from sqlalchemy import event, Engine
 from sqlmodel import SQLModel, create_engine, Session
 from app.config import settings
 from app.services.author_migration import migrate_book_author_strings
+from app.services.publisher_cleanup import migrate_house_authors_to_publishers
 from app.services.honorific_service import (
     HONORIFIC_TOKEN_ROLE_INDEX_SQL,
     refresh_book_author_projections,
@@ -176,6 +177,7 @@ def migrate_schema(db_engine: Engine) -> None:
     if book_table and bookauthor_table:
         with Session(db_engine) as session:
             migrate_book_author_strings(session)
+            migrate_house_authors_to_publishers(session)
 
     with Session(db_engine) as session:
         seed_honorifics_if_empty(session)

@@ -24,6 +24,14 @@
             <v-col cols="12">
               <AuthorRows v-model="editForm.authors" />
             </v-col>
+            <v-col cols="12">
+              <v-text-field
+                v-model="editForm.publisher_name"
+                label="Publisher"
+                variant="outlined"
+                density="comfortable"
+              ></v-text-field>
+            </v-col>
             <v-col cols="12" sm="4">
               <v-text-field
                 v-model.number="editForm.publication_year"
@@ -168,6 +176,7 @@
           <v-col cols="12" sm="8">
             <div class="text-h6 font-weight-bold">{{ book.title }}</div>
             <div class="text-subtitle-1 text-grey-darken-2">{{ book.author }}</div>
+            <div v-if="book.publisher?.name" class="text-body-2 text-grey-darken-1">{{ book.publisher.name }}</div>
 
             <div class="d-flex flex-wrap ga-1 my-2">
               <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-map-marker">
@@ -461,6 +470,7 @@ function emptyEditForm() {
   return {
     title: '',
     authors: [emptyAuthorRow()],
+    publisher_name: '',
     publication_year: null,
     page_count: null,
     isbn: '',
@@ -490,6 +500,7 @@ function startEdit() {
   Object.assign(editForm, emptyEditForm(), {
     title: props.book.title || '',
     authors: hydrateAuthorRows(props.book.authors),
+    publisher_name: props.book.publisher?.name || '',
     publication_year: props.book.publication_year ?? null,
     page_count: props.book.page_count ?? null,
     isbn: props.book.isbn || '',
@@ -511,8 +522,8 @@ function cancelEdit() {
 }
 
 function updatePayload() {
-  const { authors, ...rest } = editForm
-  const payload = { ...rest, authors: authorsPayload(authors) }
+  const { authors, publisher_name, ...rest } = editForm
+  const payload = { ...rest, authors: authorsPayload(authors), publisher_name: (publisher_name || '').trim() }
   const textFields = [
     'isbn',
     'location_room',

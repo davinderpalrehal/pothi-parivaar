@@ -90,6 +90,15 @@
                   <AuthorRows v-model="form.authors" />
                 </v-col>
 
+                <v-col cols="12">
+                  <v-text-field
+                    v-model="form.publisher_name"
+                    label="Publisher"
+                    variant="outlined"
+                    density="comfortable"
+                  ></v-text-field>
+                </v-col>
+
                 <v-col cols="12" sm="4">
                   <v-text-field
                     v-model.number="form.publication_year"
@@ -294,6 +303,7 @@ const submitError = ref('')
 const defaultForm = () => ({
   title: '',
   authors: [emptyAuthorRow()],
+  publisher_name: '',
   publication_year: null,
   page_count: null,
   isbn: '',
@@ -411,8 +421,10 @@ async function handleLookupISBN() {
 }
 
 function createPayload() {
-  const { authors, ...rest } = form
+  const { authors, publisher_name, ...rest } = form
   const payload = { ...rest, authors: authorsPayload(authors) }
+  const publisher = (publisher_name || '').trim()
+  if (publisher) payload.publisher_name = publisher
   const textFields = [
     'isbn',
     'location_room',
