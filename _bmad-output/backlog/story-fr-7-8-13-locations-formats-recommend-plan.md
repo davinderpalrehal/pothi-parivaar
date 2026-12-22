@@ -1,13 +1,14 @@
 ---
 title: 'Hierarchical Physical Location Management (FR-7)'
-type: 'feature'
+ticket: 'story-fr-7-8-13-locations-formats-recommend'
+type: feature
 created: '2026-08-20'
-status: 'done'
-baseline_commit: '9afd10118d372c6672daf03115bef8dcddafd59f'
+status: done
+baseline_revision: '9afd10118d372c6672daf03115bef8dcddafd59f'
 review_loop_iteration: 1
 context:
-  - '_bmad-output/planning-artifacts/architecture/architecture-pothi-parivaar-2026-08-20/ARCHITECTURE-SPINE.md'
-  - '_bmad-output/planning-artifacts/prds/prd-pothi-parivaar-2026-08-20/prd.md'
+  - '_bmad-output/initiative-pothi-parivaar/architecture-pothi-parivaar-2026-08-20/architecture-pothi-parivaar-2026-08-20.md'
+  - '_bmad-output/initiative-pothi-parivaar/prd-pothi-parivaar-2026-08-20/prd-pothi-parivaar-2026-08-20.md'
   - 'AGENTS.md'
 ---
 

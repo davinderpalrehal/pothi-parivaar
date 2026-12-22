@@ -1,12 +1,13 @@
 ---
 title: 'Scaffold Full-Stack Project (Backend + Frontend + DB Structure)'
-type: 'feature'
+ticket: 'story-scaffold-fullstack-project'
+type: feature
 created: '2026-08-20'
-status: 'done'
-baseline_commit: '43bf196cb7d9ce243dad4b3c05263f90ad2028e3'
+status: done
+baseline_revision: '43bf196cb7d9ce243dad4b3c05263f90ad2028e3'
 review_loop_iteration: 0
 context:
-  - '_bmad-output/planning-artifacts/architecture/architecture-pothi-parivaar-2026-08-20/ARCHITECTURE-SPINE.md'
+  - '_bmad-output/initiative-pothi-parivaar/architecture-pothi-parivaar-2026-08-20/architecture-pothi-parivaar-2026-08-20.md'
   - 'AGENTS.md'
 ---
 

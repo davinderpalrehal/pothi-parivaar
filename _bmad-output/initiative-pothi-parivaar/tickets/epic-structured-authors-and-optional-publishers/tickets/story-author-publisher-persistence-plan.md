@@ -1,15 +1,16 @@
 ---
 title: 'Author publisher persistence'
-type: 'feature'
+ticket: '1'
+type: feature
 created: '2026-08-23'
-status: 'done'
+status: done
 review_loop_iteration: 0
-baseline_commit: '5c67d108bce46c183816ce85092f03d352e6dc04'
+baseline_revision: '5c67d108bce46c183816ce85092f03d352e6dc04'
 context:
-  - '_bmad-output/specs/spec-structured-authors/SPEC.md'
-  - '_bmad-output/specs/spec-structured-authors/name-rules.md'
-  - '_bmad-output/specs/spec-structured-authors/publishers.md'
-  - '_bmad-output/specs/spec-structured-authors/brownfield.md'
+  - '_bmad-output/initiative-pothi-parivaar/archive-v6/SPEC.md'
+  - '_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/name-rules.md'
+  - '_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/publishers.md'
+  - '_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/brownfield.md'
   - 'AGENTS.md'
 ---
 
@@ -128,8 +129,8 @@ Migration and new writes use the same split in `name-rules.md`. Leave `Book.auth
 - tests/test_authors_and_publishers.py
 - tests/test_api.py
 - tests/test_catalog_and_isbn.py
-- _bmad-output/implementation-artifacts/1-1-author-publisher-persistence.md
-- _bmad-output/implementation-artifacts/sprint-status.yaml
+- _bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/tickets/story-author-publisher-persistence-plan.md
+- _bmad-output/initiative-pothi-parivaar/archive-v6/sprint-status.yaml
 
 ## Change Log
 
@@ -140,59 +141,67 @@ Migration and new writes use the same split in `name-rules.md`. Leave `Book.auth
 **Schema**
 
 - First-class author records; `Book.author` is only a derived short-form projection.
-  [`models.py:16`](../../app/models.py#L16)
+  [`models.py:16`](../../../../../app/models.py#L16)
 
 - Optional publisher on a book, reused by organization name.
-  [`models.py:11`](../../app/models.py#L11)
+  [`models.py:11`](../../../../../app/models.py#L11)
 
 - Ordered book–author links; same author cannot appear twice on one book.
-  [`models.py:42`](../../app/models.py#L42)
+  [`models.py:42`](../../../../../app/models.py#L42)
 
 **Write path**
 
 - Title-only create; structured authors and optional publisher persist as links.
-  [`book_service.py:203`](../../app/services/book_service.py#L203)
+  [`book_service.py:203`](../../../../../app/services/book_service.py#L203)
 
 - Same first+middle+last reuses one author row.
-  [`book_service.py:55`](../../app/services/book_service.py#L55)
+  [`book_service.py:55`](../../../../../app/services/book_service.py#L55)
 
 - Replace links in display order; first-seen de-dupe avoids a PK clash.
-  [`book_service.py:109`](../../app/services/book_service.py#L109)
+  [`book_service.py:109`](../../../../../app/services/book_service.py#L109)
 
 - Last name may be a single space (mononym); first name is required.
-  [`models.py:86`](../../app/models.py#L86)
+  [`models.py:86`](../../../../../app/models.py#L86)
 
 **Name rules**
 
 - Split stored/API strings per `name-rules.md`, including trimmed comma segments.
-  [`name_rules.py:17`](../../app/services/name_rules.py#L17)
+  [`name_rules.py:17`](../../../../../app/services/name_rules.py#L17)
 
 - Catalog short form: `D. Carnegie`, or the first name as-is for a mononym.
-  [`name_rules.py:46`](../../app/services/name_rules.py#L46)
+  [`name_rules.py:46`](../../../../../app/services/name_rules.py#L46)
 
 **Reads and search**
 
 - Reads recompute `author` plus nested `authors[]` and `publisher`.
-  [`book_service.py:169`](../../app/services/book_service.py#L169)
+  [`book_service.py:169`](../../../../../app/services/book_service.py#L169)
 
 - Keyword search hits first, middle, last, and the stored short form.
-  [`book_service.py:154`](../../app/services/book_service.py#L154)
+  [`book_service.py:154`](../../../../../app/services/book_service.py#L154)
 
 - Hermes locate uses the same name-part subquery; recommend still returns `author`.
-  [`hermes.py:101`](../../app/api/hermes.py#L101)
+  [`hermes.py:101`](../../../../../app/api/hermes.py#L101)
 
 **Migration**
 
 - One-time conversion of existing `Book.author` strings; empty stays zero authors.
-  [`author_migration.py:10`](../../app/services/author_migration.py#L10)
+  [`author_migration.py:10`](../../../../../app/services/author_migration.py#L10)
 
 - Existing catalogs get `publisher_id` then run the string conversion.
-  [`database.py:104`](../../app/database.py#L104)
+  [`database.py:104`](../../../../../app/database.py#L104)
 
 **Tests**
 
 - Matrix: two authors, magazine, mononym, reuse, migration, search, middle-name hit.
-  [`test_authors_and_publishers.py:37`](../../tests/test_authors_and_publishers.py#L37)
+  [`test_authors_and_publishers.py:37`](../../../../../tests/test_authors_and_publishers.py#L37)
 
 - Name-rules examples and short-form display.
-  [`test_name_rules.py:9`](../../tests/test_name_rules.py#L9)
+  [`test_name_rules.py:9`](../../../../../tests/test_name_rules.py#L9)
+
+## Criteria from the v6 epic
+
+Author and publisher tables, book links, API read/write, one-time migration of existing `Book.author` strings, search/Hermes against name parts. Keep a derived `author` short-form on reads so the current Vue cards still render. CAP-1, CAP-2, CAP-3 (read), CAP-4, CAP-6, CAP-7, CAP-8.
+
+## Prior builds
+
+An earlier copy of this plan, taken when it was `ready-for-dev`, is archived at `_bmad-output/initiative-pothi-parivaar/archive-v6/1-author-publisher-persistence.md`. Its intent and criteria match this plan; it has no task ticked and no development record.

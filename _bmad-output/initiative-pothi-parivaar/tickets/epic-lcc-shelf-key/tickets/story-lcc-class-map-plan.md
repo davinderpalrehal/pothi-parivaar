@@ -1,10 +1,11 @@
 ---
 title: 'Domain-tuned LCC class map (story 2.3)'
-type: 'feature'
+ticket: '3'
+type: feature
 created: '2026-08-31'
-status: 'done'
+status: done
 review_loop_iteration: 0
-baseline_commit: 'c445e582f444da56b4587c66a7fabdcf7b8f4244'
+baseline_revision: 'c445e582f444da56b4587c66a7fabdcf7b8f4244'
 context: []
 ---
 
@@ -164,50 +165,50 @@ Must stay `class_source: "default"` → `PN`: *My Baby Book: The First Five Year
 **The heuristic — start here**
 
 - Entry point: the domain table is prepended, never replacing the legacy one.
-  [`classification_service.py:70`](../../app/services/classification_service.py#L70)
+  [`classification_service.py:70`](../../../../../app/services/classification_service.py#L70)
 
 - Precedence made explicit: genres exhausted through both tables before title.
-  [`classification_service.py:210`](../../app/services/classification_service.py#L210)
+  [`classification_service.py:210`](../../../../../app/services/classification_service.py#L210)
 
 - The legacy table is genres-only; bare substrings misfire badly on free text.
-  [`classification_service.py:243`](../../app/services/classification_service.py#L243)
+  [`classification_service.py:243`](../../../../../app/services/classification_service.py#L243)
 
 - Word boundaries plus one absorbed inflection, compiled once at import.
-  [`classification_service.py:148`](../../app/services/classification_service.py#L148)
+  [`classification_service.py:148`](../../../../../app/services/classification_service.py#L148)
 
 **Provenance — how a match is told from a fallback**
 
 - A `str` subclass, which is why every pre-existing assertion still passes.
-  [`classification_service.py:166`](../../app/services/classification_service.py#L166)
+  [`classification_service.py:166`](../../../../../app/services/classification_service.py#L166)
 
 - Copy and pickle support; without it the subclass raised on `copy.copy`.
-  [`classification_service.py:196`](../../app/services/classification_service.py#L196)
+  [`classification_service.py:196`](../../../../../app/services/classification_service.py#L196)
 
 - Typed as a Literal, so a service-side typo cannot reach the dialog.
-  [`models.py:251`](../../app/models.py#L251)
+  [`models.py:251`](../../../../../app/models.py#L251)
 
 **UI — the only part that changes what a human does**
 
 - Predicate extracted to a helper so it is testable without a component runner.
-  [`classification.js:19`](../../frontend/src/utils/classification.js#L19)
+  [`classification.js:19`](../../../../../frontend/src/utils/classification.js#L19)
 
 - Warning replaces the review hint only when a fetch actually returned default.
-  [`ClassifySuggestDialog.vue:35`](../../frontend/src/components/ClassifySuggestDialog.vue#L35)
+  [`ClassifySuggestDialog.vue:35`](../../../../../frontend/src/components/ClassifySuggestDialog.vue#L35)
 
 **Peripherals — the guards that pin all of the above**
 
 - Negative guard: legacy keywords must never reach a title.
-  [`test_classification.py:137`](../../tests/test_classification.py#L137)
+  [`test_classification.py:137`](../../../../../tests/test_classification.py#L137)
 
 - Negative guard: domain keywords must not match inside unrelated words.
-  [`test_classification.py:160`](../../tests/test_classification.py#L160)
+  [`test_classification.py:160`](../../../../../tests/test_classification.py#L160)
 
 - Cross-table precedence, the combination no earlier test observed.
-  [`test_classification.py:245`](../../tests/test_classification.py#L245)
+  [`test_classification.py:245`](../../../../../tests/test_classification.py#L245)
 
 - Real collection titles with their expected class and matched keyword.
-  [`test_classification.py:287`](../../tests/test_classification.py#L287)
+  [`test_classification.py:287`](../../../../../tests/test_classification.py#L287)
 
 - Persistence guard, rewritten to actually send the marker in the PUT body.
-  [`test_classification.py:514`](../../tests/test_classification.py#L514)
+  [`test_classification.py:514`](../../../../../tests/test_classification.py#L514)
 

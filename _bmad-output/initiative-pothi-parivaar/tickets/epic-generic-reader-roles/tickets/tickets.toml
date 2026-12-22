@@ -1,0 +1,12 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Generic reader roles"
+description = "Add Reader offers generic life-stage labels that never mention years, in place of the family-specific labels in ReaderTracker.vue. Proposed values and labels: infant Infant, child Child, preteen Pre-teen, teen Teen, adult Adult. Existing rows map child-2 to infant, child-7 to child, child-10 to preteen (or child, to confirm), adult stays, grandparent to adult."
+verify = "No reader label mentions an age, and every existing reader shows a matching new label."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-1-generic-reader-roles"
+refine = true

@@ -29,8 +29,8 @@ binds:
   - NFR-3
   - NFR-4
 sources:
-  - '_bmad-output/planning-artifacts/prds/prd-pothi-parivaar-2026-08-20/prd.md'
-  - '_bmad-output/planning-artifacts/briefs/brief-pothi-parivaar-2026-08-20/brief.md'
+  - '_bmad-output/initiative-pothi-parivaar/prd-pothi-parivaar-2026-08-20/prd-pothi-parivaar-2026-08-20.md'
+  - '_bmad-output/initiative-pothi-parivaar/brief-pothi-parivaar-2026-08-20/brief-pothi-parivaar-2026-08-20.md'
 ---
 
 # Architecture Spine — Pothi Parivaar

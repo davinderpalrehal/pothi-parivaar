@@ -1,13 +1,14 @@
 ---
 title: 'Catalog CRUD, Search/Filters, and Dual Ingestion (FR-1–FR-6)'
-type: 'feature'
+ticket: 'story-catalog-and-dual-ingestion'
+type: feature
 created: '2026-08-20'
-status: 'done'
-baseline_commit: '66945f86e9341ab91ecc9b9ed80c3bf0c1ab2368'
+status: done
+baseline_revision: '66945f86e9341ab91ecc9b9ed80c3bf0c1ab2368'
 review_loop_iteration: 0
 context:
-  - '_bmad-output/planning-artifacts/architecture/architecture-pothi-parivaar-2026-08-20/ARCHITECTURE-SPINE.md'
-  - '_bmad-output/planning-artifacts/prds/prd-pothi-parivaar-2026-08-20/prd.md'
+  - '_bmad-output/initiative-pothi-parivaar/architecture-pothi-parivaar-2026-08-20/architecture-pothi-parivaar-2026-08-20.md'
+  - '_bmad-output/initiative-pothi-parivaar/prd-pothi-parivaar-2026-08-20/prd-pothi-parivaar-2026-08-20.md'
   - 'AGENTS.md'
 ---
 

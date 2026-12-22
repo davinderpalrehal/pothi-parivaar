@@ -11,7 +11,7 @@ updated: 2026-08-20
 
 ## 0. Document Purpose
 
-This Product Requirements Document (PRD) defines the functional requirements, user journeys, data models, and API surface for **Pothi Parivaar** V1. It translates the approved [Product Brief](file:///Users/davinderpalrehal/Projects/pothi-parivaar/_bmad-output/planning-artifacts/briefs/brief-pothi-parivaar-2026-08-20/brief.md) into concrete, testable specifications for the engineering and architecture phases. Downstream workflows (Architecture `bmad-architecture`, Epics & Stories `bmad-create-epics-and-stories`, and Build `bmad-build`) derive their invariants and tasks directly from the globally numbered Functional Requirements (FR-1 through FR-14) in this document.
+This Product Requirements Document (PRD) defines the functional requirements, user journeys, data models, and API surface for **Pothi Parivaar** V1. It translates the approved [Product Brief](../brief-pothi-parivaar-2026-08-20/brief-pothi-parivaar-2026-08-20.md) into concrete, testable specifications for the engineering and architecture phases. Downstream workflows (Architecture `bmad-architecture`, Epics & Stories `bmad-create-epics-and-stories`, and Build `bmad-build`) derive their invariants and tasks directly from the globally numbered Functional Requirements (FR-1 through FR-14) in this document.
 
 ---
 

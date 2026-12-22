@@ -1,7 +1,7 @@
 ---
 type: migration
 title: Move Pothi Parivaar's v6 planning files into the v7 ticket tree
-status: approved
+status: done
 created: 2026-12-22
 ---
 
@@ -136,12 +136,25 @@ Moves use `git mv` so history follows. Nothing is deleted or pushed.
 
 ## Checks
 
-- [ ] Every v6 file is in the initiative, `backlog/` or `archive/`, or listed as left in place.
-- [ ] Document folders keep their names and all their files.
-- [ ] `tickets.py status` exits 0 and shows 10 epic stories: 8 done, 2 to do. The board had 7 (5 done, 2 to do); stories 1.4, 1.5 and the language filter are the 3 added.
-- [ ] Each finished story has one plan with status `done` and its baseline commit.
-- [ ] Every `covers` id points at a real requirement.
-- [ ] Every planning link resolves, except ones already broken in v6, which are listed.
-- [ ] `tickets.py next` offers 1.3 or 3.1.
-- [ ] The active initiative is set.
-- [ ] The backup is complete and not in any commit.
+- [x] Every v6 file is in the initiative, `backlog/` or `archive/`, or listed as left in place.
+- [x] Document folders keep their names and all their files.
+- [x] `tickets.py status` exits 0 and shows 10 epic stories: 8 done, 2 to do. The board had 7 (5 done, 2 to do); stories 1.4, 1.5 and the language filter are the 3 added.
+- [x] Each finished story has one plan with status `done` and its baseline commit.
+- [x] Every `covers` id points at a real requirement.
+- [x] Every planning link resolves, except ones already broken in v6, which are listed.
+- [x] `tickets.py next` offers 1.3 or 3.1.
+- [x] The active initiative is set.
+- [x] The backup is complete and not in any commit.
+
+## Results (2026-12-22)
+
+All checks above passed. The user confirmed the epics' "Done when" lines on 2026-12-22, unchanged.
+
+- All 39 v6 files are accounted for. Archived files, logs and the backup match the originals exactly. Other moved files changed only in their settings block and links; three plans gained an added section at the end.
+- `tickets.py next` offers 1.3 to start, and 3.1 to refine first because its label list has open questions.
+- No planning link was broken by the move, and none remained broken from v6.
+- `tickets.py trace` exits 0 but is not "clean": eight PRD requirements have no epic (decision 9), and finished v6 plans do not cite the new requirement ids.
+- `status` lists `archive-v6/1-author-publisher-persistence.md` as an unadopted run. It is the archived earlier copy of story 1.1 and needs no action.
+- Backend tests: 207 pass, 1 fails, the same as before the migration.
+- The work was done in one pass, so the ticket tree, spec, standalone builds and links will be one commit instead of the four planned.
+- bmad-loop still needs `[stories] source = "tickets"` and its hooks before it can run here.

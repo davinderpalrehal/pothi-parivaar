@@ -1,15 +1,16 @@
 ---
 title: 'Author honorific short form and editor'
-type: 'feature'
+ticket: '4'
+type: feature
 created: '2026-09-02'
-status: 'done'
+status: done
 review_loop_iteration: 0
-baseline_commit: 'b0b794c9d9e8b828727e51ba72072a442c8b3beb'
+baseline_revision: 'b0b794c9d9e8b828727e51ba72072a442c8b3beb'
 context:
-  - '_bmad-output/specs/spec-structured-authors/SPEC.md'
-  - '_bmad-output/specs/spec-structured-authors/name-rules.md'
-  - '_bmad-output/specs/spec-structured-authors/honorifics.md'
-  - '_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '_bmad-output/initiative-pothi-parivaar/archive-v6/SPEC.md'
+  - '_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/name-rules.md'
+  - '_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/honorifics.md'
+  - '_bmad-output/initiative-pothi-parivaar/archive-v6/epic-1-context.md'
   - 'AGENTS.md'
 ---
 
@@ -64,7 +65,7 @@ context:
 - `frontend/src/services/api.js` -- locations `:80-86`; add honorific client methods.
 - `tests/test_name_rules.py` -- extend short-form cases; keep existing split assertions.
 - `tests/test_authors_and_publishers.py` -- create/search still pass; add Dr./BHB create+search.
-- `_bmad-output/specs/spec-structured-authors/honorifics.md` -- seed rows; read-only contract.
+- `_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/honorifics.md` -- seed rows; read-only contract.
 
 ## Tasks & Acceptance
 
@@ -103,38 +104,38 @@ When the honorific list changes, rewrite `Book.author` for every book from linke
 **Short form peel**
 
 - Reconstruct first+middle+last, peel longest honorifics, then initial + family.
-  [`name_rules.py:138`](../../app/services/name_rules.py#L138)
+  [`name_rules.py:138`](../../../../../app/services/name_rules.py#L138)
 
 **Persistence and search projection**
 
 - Honorific rows stay off the Author table; identity is still first+middle+last.
-  [`models.py:82`](../../app/models.py#L82)
+  [`models.py:82`](../../../../../app/models.py#L82)
 
 - Rewrite every `Book.author` from linked name parts when the list changes.
-  [`honorific_service.py:78`](../../app/services/honorific_service.py#L78)
+  [`honorific_service.py:78`](../../../../../app/services/honorific_service.py#L78)
 
 - Seed once if empty, then always refresh projections on migrate.
-  [`database.py:152`](../../app/database.py#L152)
+  [`database.py:152`](../../../../../app/database.py#L152)
 
 **Household editor**
 
 - CRUD at `/honorifics`; duplicates 409, blank tokens 422.
-  [`honorifics.py:16`](../../app/api/honorifics.py#L16)
+  [`honorifics.py:16`](../../../../../app/api/honorifics.py#L16)
 
 - Mount next to locations on both `/api/v1` and `/api`.
-  [`main.py:48`](../../app/main.py#L48)
+  [`main.py:48`](../../../../../app/main.py#L48)
 
 - Honorifics view: add, edit, disable, confirm-delete.
-  [`HonorificManager.vue:1`](../../frontend/src/components/HonorificManager.vue#L1)
+  [`HonorificManager.vue:1`](../../../../../frontend/src/components/HonorificManager.vue#L1)
 
 - New App view (drawer, tab, bottom nav).
-  [`App.vue:60`](../../frontend/src/App.vue#L60)
+  [`App.vue:60`](../../../../../frontend/src/App.vue#L60)
 
 **Tests**
 
 - Pure peel cases including Dr. and BHB.
-  [`test_name_rules.py:75`](../../tests/test_name_rules.py#L75)
+  [`test_name_rules.py:75`](../../../../../tests/test_name_rules.py#L75)
 
 - Create, search `BHB`, CRUD refresh, migrate stale projection.
-  [`test_authors_and_publishers.py:464`](../../tests/test_authors_and_publishers.py#L464)
+  [`test_authors_and_publishers.py:464`](../../../../../tests/test_authors_and_publishers.py#L464)
 

@@ -1,13 +1,14 @@
 ---
 title: 'Publisher write UI and house-as-author cleanup'
-type: 'feature'
+ticket: '5'
+type: feature
 created: '2026-09-12'
-status: 'done'
-baseline_commit: '93bf30888d5ecc83797e5fb20d9ebd854c308c07'
+status: done
+baseline_revision: '93bf30888d5ecc83797e5fb20d9ebd854c308c07'
 review_loop_iteration: 0
 context:
-  - '_bmad-output/specs/spec-structured-authors/publishers.md'
-  - '_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/publishers.md'
+  - '_bmad-output/initiative-pothi-parivaar/archive-v6/epic-1-context.md'
   - 'AGENTS.md'
 ---
 
@@ -114,31 +115,31 @@ Do not map `Unknown Author`, `ji`-only leftovers, or real surnames (Singh, Pai).
 **Cleanup mapping**
 
 - Alias table and migrate: unlink house-authors, fill who only when no people remain
-  [`publisher_cleanup.py:30`](../../app/services/publisher_cleanup.py#L30)
+  [`publisher_cleanup.py:30`](../../../../../app/services/publisher_cleanup.py#L30)
 
 - Do not overwrite a publisher the family already set
-  [`publisher_cleanup.py:110`](../../app/services/publisher_cleanup.py#L110)
+  [`publisher_cleanup.py:110`](../../../../../app/services/publisher_cleanup.py#L110)
 
 - Startup hook after the old author-string migrate
-  [`database.py:180`](../../app/database.py#L180)
+  [`database.py:180`](../../../../../app/database.py#L180)
 
 **Write API**
 
 - Case-insensitive reuse keeps the first stored spelling
-  [`book_service.py:82`](../../app/services/book_service.py#L82)
+  [`book_service.py:82`](../../../../../app/services/book_service.py#L82)
 
 **UI**
 
 - Optional Publisher on Add Book; omit empty on create
-  [`AddBookDialog.vue:94`](../../frontend/src/components/AddBookDialog.vue#L94)
+  [`AddBookDialog.vue:94`](../../../../../frontend/src/components/AddBookDialog.vue#L94)
 
 - Detail shows the house; empty edit field clears it
-  [`BookDetailDialog.vue:179`](../../frontend/src/components/BookDetailDialog.vue#L179)
+  [`BookDetailDialog.vue:179`](../../../../../frontend/src/components/BookDetailDialog.vue#L179)
 
 - Classify who falls through to publisher when there is no person
-  [`ClassifySuggestDialog.vue:188`](../../frontend/src/components/ClassifySuggestDialog.vue#L188)
+  [`ClassifySuggestDialog.vue:188`](../../../../../frontend/src/components/ClassifySuggestDialog.vue#L188)
 
 **Tests**
 
 - Reuse, clear, college variants, keep existing publisher
-  [`test_authors_and_publishers.py:149`](../../tests/test_authors_and_publishers.py#L149)
+  [`test_authors_and_publishers.py:149`](../../../../../tests/test_authors_and_publishers.py#L149)

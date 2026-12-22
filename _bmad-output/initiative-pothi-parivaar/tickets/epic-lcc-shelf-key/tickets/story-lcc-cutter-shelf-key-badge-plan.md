@@ -1,11 +1,12 @@
 ---
 title: 'LCC Cutter shelf-key badge'
-type: 'feature'
+ticket: '1'
+type: feature
 created: '2026-08-26'
-status: 'done'
+status: done
 review_loop_iteration: 0
 context: []
-baseline_commit: 'f795fd80302e2f29b92507cabe8c08a12338e2b9'
+baseline_revision: 'f795fd80302e2f29b92507cabe8c08a12338e2b9'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -95,65 +96,97 @@ Cutter algorithm (illustrative, not exhaustive): take the source string (author 
 **Entry point**
 
 - New endpoint: loads the book/authors, delegates to the heuristic service, maps its errors to 404/422/400.
-  [`books.py:110`](../../app/api/books.py#L110)
+  [`books.py:110`](../../../../../app/api/books.py#L110)
 
 **Classification heuristic**
 
 - Combines class + Cutter into one suggestion; pure and deterministic, nothing persisted here.
-  [`classification_service.py:167`](../../app/services/classification_service.py#L167)
+  [`classification_service.py:167`](../../../../../app/services/classification_service.py#L167)
 
 - Author-selection rule: title for zero authors, sole author for one, explicit choice required for multiple — now validated in all three branches.
-  [`classification_service.py:139`](../../app/services/classification_service.py#L139)
+  [`classification_service.py:139`](../../../../../app/services/classification_service.py#L139)
 
 - Genre keyword table checked in order so multi-word entries win over the single words they contain.
-  [`classification_service.py:27`](../../app/services/classification_service.py#L27)
+  [`classification_service.py:27`](../../../../../app/services/classification_service.py#L27)
 
 - Simplified Cutter code: first letter + two digits from a hand-written a-z table, corrected docstring example.
-  [`classification_service.py:87`](../../app/services/classification_service.py#L87)
+  [`classification_service.py:87`](../../../../../app/services/classification_service.py#L87)
 
 - Ambiguous/invalid-author signals surfaced as typed exceptions the API layer maps to HTTP status codes.
-  [`classification_service.py:123`](../../app/services/classification_service.py#L123)
+  [`classification_service.py:123`](../../../../../app/services/classification_service.py#L123)
 
 **API contract & persistence**
 
 - New request/response shapes for the suggest endpoint; kept separate from `BookCreate` per the "never touch create" boundary.
-  [`models.py:186`](../../app/models.py#L186)
+  [`models.py:186`](../../../../../app/models.py#L186)
 
 - `lcc_call_number`/`cutter_number` exposed on `BookUpdate` (confirm path) and `BookRead` (badge data).
-  [`models.py:160`](../../app/models.py#L160)
+  [`models.py:160`](../../../../../app/models.py#L160)
 
 - `to_book_read` wired to surface the two persisted fields to every book-read consumer.
-  [`book_service.py:200`](../../app/services/book_service.py#L200)
+  [`book_service.py:200`](../../../../../app/services/book_service.py#L200)
 
 **Suggest-then-confirm UI**
 
 - Open handler now shows the already-saved call number instead of silently recomputing over it.
-  [`ClassifySuggestDialog.vue:188`](../../frontend/src/components/ClassifySuggestDialog.vue#L188)
+  [`ClassifySuggestDialog.vue:188`](../../../../../frontend/src/components/ClassifySuggestDialog.vue#L188)
 
 - Confirm trims both fields before persisting via the existing `PUT /books/{id}`.
-  [`ClassifySuggestDialog.vue:162`](../../frontend/src/components/ClassifySuggestDialog.vue#L162)
+  [`ClassifySuggestDialog.vue:162`](../../../../../frontend/src/components/ClassifySuggestDialog.vue#L162)
 
 - 422 response drives the author-picker branch; any other error surfaces inline.
-  [`ClassifySuggestDialog.vue:139`](../../frontend/src/components/ClassifySuggestDialog.vue#L139)
+  [`ClassifySuggestDialog.vue:139`](../../../../../frontend/src/components/ClassifySuggestDialog.vue#L139)
 
 - "Classify" entry point wired into the existing chip/action row, reusing the `refresh` emit pattern.
-  [`BookDetailDialog.vue:171`](../../frontend/src/components/BookDetailDialog.vue#L171)
+  [`BookDetailDialog.vue:171`](../../../../../frontend/src/components/BookDetailDialog.vue#L171)
 
 - Client hook for the new endpoint; `!= null` check preserves a falsy-but-valid author id of `0`.
-  [`api.js:35`](../../frontend/src/services/api.js#L35)
+  [`api.js:35`](../../../../../frontend/src/services/api.js#L35)
 
 **Badge display**
 
 - Call-number chip follows the existing location-chip shape, guarded on both fields being present.
-  [`BookCard.vue:44`](../../frontend/src/components/BookCard.vue#L44)
+  [`BookCard.vue:44`](../../../../../frontend/src/components/BookCard.vue#L44)
 
 **Peripherals**
 
 - Legacy-DB upgrade path: adds the two columns and their indexes so an upgraded database matches a fresh schema.
-  [`database.py:108`](../../app/database.py#L108)
+  [`database.py:108`](../../../../../app/database.py#L108)
 
 - Full I/O-matrix coverage plus the three added primary-author-id edge cases.
-  [`test_classification.py:1`](../../tests/test_classification.py#L1)
+  [`test_classification.py:1`](../../../../../tests/test_classification.py#L1)
 
 - Extended to assert the ALTER-TABLE path actually adds the new columns and indexes on a legacy table.
-  [`test_authors_and_publishers.py:336`](../../tests/test_authors_and_publishers.py#L336)
+  [`test_authors_and_publishers.py:336`](../../../../../tests/test_authors_and_publishers.py#L336)
+
+## Prior builds
+
+The backlog stub this plan was written from, archived at `_bmad-output/initiative-pothi-parivaar/archive-v6/2-1-lcc-cutter-shelf-key.md`:
+
+### Stub — 2.1 LCC Cutter shelf-key badge
+
+**Priority:** high  
+**Status:** backlog stub (not ready-for-dev)  
+**Tomorrow:** run `[BD] Build` (`bmad-build`) in a **fresh chat** with this file as the intent.
+
+#### Intent (draft)
+
+Once a book is in the catalog, show a **shelf-key badge** on the book card: Library of Congress Classification (class letters + number) plus a **Cutter** for the work. Many titles have **no ISBN** (small houses); classification must use title, authors, subjects/genres, and optional publisher — never require ISBN lookup.
+
+#### Open questions for Build (do not invent answers tomorrow without asking)
+
+- Manual override vs auto-only vs “suggest then confirm”.
+- Which author is used for Cutter when there are zero or many authors (title Cutter?).
+- Persist on the book row vs recompute on read.
+- Badge copy: full call number vs class only.
+
+#### Likely touchpoints (investigation only)
+
+- `app/models.py` / book read schema
+- `frontend/src/components/BookCard.vue` (existing location chip pattern)
+- No ISBN-only path: `app/api/isbn.py` stays optional
+
+#### Out of scope for this stub
+
+- Replacing physical Room/Unit/Shelf
+- Full LCSH authority control

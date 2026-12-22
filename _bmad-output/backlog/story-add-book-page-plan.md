@@ -1,10 +1,11 @@
 ---
 title: 'Add Book as a full page'
-type: 'feature'
+ticket: 'story-add-book-page'
+type: feature
 created: '2026-09-02'
-status: 'done'
+status: done
 review_loop_iteration: 0
-baseline_commit: '9c31a1af1a2058bb10f09d662a17a3f2ce818bd0'
+baseline_revision: '9c31a1af1a2058bb10f09d662a17a3f2ce818bd0'
 context: []
 ---
 

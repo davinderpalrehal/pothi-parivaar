@@ -1,0 +1,20 @@
+[[epic]]
+id = 1
+slug = "epic-structured-authors-and-optional-publishers"
+title = "Structured Authors and Optional Publishers"
+description = "Every book can carry full author names and an optional publisher, shown and searched in the short form the family uses."
+covers = ["R1", "R2", "R6", "R12"]
+
+[[epic]]
+id = 2
+slug = "epic-lcc-shelf-key"
+title = "LCC shelf key"
+description = "Every book has a shelf key on its card that orders and finds it on the physical shelf."
+covers = ["R2", "R3"]
+
+[[epic]]
+id = 3
+slug = "epic-generic-reader-roles"
+title = "Generic reader roles"
+description = "Reader roles are generic life-stage labels with no years."
+covers = ["R9"]

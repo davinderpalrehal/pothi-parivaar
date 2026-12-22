@@ -1,13 +1,14 @@
 ---
 title: 'Reader Profiles & Reading Progress Tracking (FR-7, FR-8: Readers, Reading Sessions, Milestones, Page progress)'
-type: 'feature'
+ticket: 'story-reader-profiles-and-progress'
+type: feature
 created: '2026-08-20'
-status: 'done'
-baseline_commit: 'ed6a1e0bf7e2ec8328b39a2e992ce8605e6fa65a'
+status: done
+baseline_revision: 'ed6a1e0bf7e2ec8328b39a2e992ce8605e6fa65a'
 review_loop_iteration: 1
 context:
-  - '_bmad-output/planning-artifacts/architecture/architecture-pothi-parivaar-2026-08-20/ARCHITECTURE-SPINE.md'
-  - '_bmad-output/planning-artifacts/prds/prd-pothi-parivaar-2026-08-20/prd.md'
+  - '_bmad-output/initiative-pothi-parivaar/architecture-pothi-parivaar-2026-08-20/architecture-pothi-parivaar-2026-08-20.md'
+  - '_bmad-output/initiative-pothi-parivaar/prd-pothi-parivaar-2026-08-20/prd-pothi-parivaar-2026-08-20.md'
   - 'AGENTS.md'
 ---
 

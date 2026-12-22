@@ -1,10 +1,11 @@
 ---
 title: 'Catalog language filter'
-type: 'feature'
+ticket: '4'
+type: feature
 created: '2026-08-31'
-status: 'done' # draft | ready-for-dev | in-progress | in-review | done
+status: done
 review_loop_iteration: 0
-baseline_commit: '9e8ee0529f6fd799d97c0cfea30d5ab9a35c17ed'
+baseline_revision: '9e8ee0529f6fd799d97c0cfea30d5ab9a35c17ed'
 context: []
 ---
 
@@ -106,59 +107,59 @@ context: []
 **Route declaration — start here, this is the whole trap**
 
 - Entry point: `/languages` declared above `/{book_id}`, or FastAPI 422s on it.
-  [`books.py:70`](../../app/api/books.py#L70)
+  [`books.py:70`](../../../../../app/api/books.py#L70)
 
 - The guard that pins it; all five endpoint tests fail if the route moves down.
-  [`test_language.py:328`](../../tests/test_language.py#L328)
+  [`test_language.py:328`](../../../../../tests/test_language.py#L328)
 
 **Deriving the option list from the data**
 
 - Grouped read, counts merged by normalized code so one option never appears twice.
-  [`book_service.py:306`](../../app/services/book_service.py#L306)
+  [`book_service.py:306`](../../../../../app/services/book_service.py#L306)
 
 - Typed contract, unlike the untyped dict the locations summary returns.
-  [`models.py:262`](../../app/models.py#L262)
+  [`models.py:262`](../../../../../app/models.py#L262)
 
 **Reaching the books that have no language**
 
 - NULL or blank, deliberately not trusting the write validator's NULL-only guarantee.
-  [`book_service.py:282`](../../app/services/book_service.py#L282)
+  [`book_service.py:282`](../../../../../app/services/book_service.py#L282)
 
 - Defaults false, which is what keeps an unparametrized list byte-identical.
-  [`books.py:32`](../../app/api/books.py#L32)
+  [`books.py:32`](../../../../../app/api/books.py#L32)
 
 - Proves the blank half of that rule by inserting a row the API cannot create.
-  [`test_language.py:363`](../../tests/test_language.py#L363)
+  [`test_language.py:363`](../../../../../tests/test_language.py#L363)
 
 **Pure helpers — the only frontend logic that is executable**
 
 - Missing entry appended last, and omitted entirely when nothing is unset.
-  [`languages.js:115`](../../frontend/src/utils/languages.js#L115)
+  [`languages.js:115`](../../../../../frontend/src/utils/languages.js#L115)
 
 - Maps a selection to exactly one query key, never both.
-  [`languages.js:139`](../../frontend/src/utils/languages.js#L139)
+  [`languages.js:139`](../../../../../frontend/src/utils/languages.js#L139)
 
 - Sentinel cannot collide: every real value is three ASCII letters.
-  [`languages.js:105`](../../frontend/src/utils/languages.js#L105)
+  [`languages.js:105`](../../../../../frontend/src/utils/languages.js#L105)
 
 **Wiring — where the component delegates rather than decides**
 
 - One line of param assembly; all the logic sits in the tested helper.
-  [`App.vue:377`](../../frontend/src/App.vue#L377)
+  [`App.vue:377`](../../../../../frontend/src/App.vue#L377)
 
 - Review-added: drops a selection whose option no longer exists after a save.
-  [`App.vue:437`](../../frontend/src/App.vue#L437)
+  [`App.vue:437`](../../../../../frontend/src/App.vue#L437)
 
 - Rebuilt on mount and after every add, edit, and delete, so counts cannot go stale.
-  [`App.vue:428`](../../frontend/src/App.vue#L428)
+  [`App.vue:428`](../../../../../frontend/src/App.vue#L428)
 
 **Peripherals**
 
 - The new control; row two of the restructured two-row bar.
-  [`App.vue:153`](../../frontend/src/App.vue#L153)
+  [`App.vue:153`](../../../../../frontend/src/App.vue#L153)
 
 - The single new API call.
-  [`api.js:35`](../../frontend/src/services/api.js#L35)
+  [`api.js:35`](../../../../../frontend/src/services/api.js#L35)
 
 - Round-trip guard: every option the endpoint offers maps back to a real filter.
-  [`languages.test.js:234`](../../frontend/src/utils/languages.test.js#L234)
+  [`languages.test.js:234`](../../../../../frontend/src/utils/languages.test.js#L234)

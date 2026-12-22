@@ -1,14 +1,15 @@
 ---
 title: 'Author add edit UI'
-type: 'feature'
+ticket: '2'
+type: feature
 created: '2026-08-25'
-status: 'done'
+status: done
 review_loop_iteration: 0
-baseline_commit: '96ffcdfece431995db7dddbebdaecb8882fa883e'
+baseline_revision: '96ffcdfece431995db7dddbebdaecb8882fa883e'
 context:
-  - '_bmad-output/specs/spec-structured-authors/SPEC.md'
-  - '_bmad-output/specs/spec-structured-authors/name-rules.md'
-  - '_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '_bmad-output/initiative-pothi-parivaar/archive-v6/SPEC.md'
+  - '_bmad-output/initiative-pothi-parivaar/tickets/epic-structured-authors-and-optional-publishers/name-rules.md'
+  - '_bmad-output/initiative-pothi-parivaar/archive-v6/epic-1-context.md'
   - 'AGENTS.md'
 ---
 
@@ -92,29 +93,32 @@ Mirror location `v-row` / `v-col` for First, Middle, Last plus add/remove. User 
 **Write payload**
 
 - Drop empty rows and never send the derived `author` string.
-  [`authors.js:47`](../../frontend/src/utils/authors.js#L47)
+  [`authors.js:47`](../../../../../frontend/src/utils/authors.js#L47)
 
 - Add Book POST uses `authors[]` only.
-  [`AddBookDialog.vue:381`](../../frontend/src/components/AddBookDialog.vue#L381)
+  [`AddBookDialog.vue:381`](../../../../../frontend/src/components/AddBookDialog.vue#L381)
 
 - Detail PUT hydrates name parts then sends `authors[]`.
-  [`BookDetailDialog.vue:417`](../../frontend/src/components/BookDetailDialog.vue#L417)
+  [`BookDetailDialog.vue:417`](../../../../../frontend/src/components/BookDetailDialog.vue#L417)
 
 **UI rows**
 
 - Repeatable First/Middle/Last with stable keys.
-  [`AuthorRows.vue:10`](../../frontend/src/components/AuthorRows.vue#L10)
+  [`AuthorRows.vue:10`](../../../../../frontend/src/components/AuthorRows.vue#L10)
 
 - ISBN lookup still skips author rows this story.
-  [`AddBookDialog.vue:351`](../../frontend/src/components/AddBookDialog.vue#L351)
+  [`AddBookDialog.vue:351`](../../../../../frontend/src/components/AddBookDialog.vue#L351)
 
 **Derived display**
 
 - Cards still render the server short form.
-  [`BookCard.vue:21`](../../frontend/src/components/BookCard.vue#L21)
+  [`BookCard.vue:21`](../../../../../frontend/src/components/BookCard.vue#L21)
 
 **Tests**
 
 - Matrix coverage for payload, magazine, mononym, hydrate.
-  [`authors.test.js:12`](../../frontend/src/utils/authors.test.js#L12)
+  [`authors.test.js:12`](../../../../../frontend/src/utils/authors.test.js#L12)
 
+## Criteria from the v6 epic
+
+Add Book and Book Detail collect zero or more structured authors (first, last, optional middle) and an optional publisher. Mononym last name is a space; display is `Plato` not `P.`. CAP-1, CAP-2, CAP-3 (write UI), CAP-8.

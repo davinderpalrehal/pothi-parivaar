@@ -1,10 +1,11 @@
 ---
 title: 'Book language capture (story 2.2)'
-type: 'feature'
+ticket: '2'
+type: feature
 created: '2026-08-31'
-status: 'done'
+status: done
 review_loop_iteration: 0
-baseline_commit: 'a2a55e8d64c54e0b4a1aa2650f05fbd81355cb01'
+baseline_revision: 'a2a55e8d64c54e0b4a1aa2650f05fbd81355cb01'
 context: []
 ---
 
@@ -108,65 +109,65 @@ context: []
 **Validation — the "never guessed" rule made mechanical**
 
 - Entry point: one normalizer defines what a language code is; empty means unknown, not English.
-  [`models.py:144`](../../app/models.py#L144)
+  [`models.py:144`](../../../../../app/models.py#L144)
 
 - Wired onto both input schemas, so create and update cannot diverge.
-  [`models.py:176`](../../app/models.py#L176)
+  [`models.py:176`](../../../../../app/models.py#L176)
 
 - Additional languages deliberately trim-only — free text per the `genres_tags` house style.
-  [`models.py:133`](../../app/models.py#L133)
+  [`models.py:133`](../../../../../app/models.py#L133)
 
 - Frontend mirror of the same rule; also accepts the object a combobox returns.
-  [`languages.js:25`](../../frontend/src/utils/languages.js#L25)
+  [`languages.js:25`](../../../../../frontend/src/utils/languages.js#L25)
 
 **Schema & migration**
 
 - Primary language indexed as a filter axis; additional languages are display-only.
-  [`models.py:44`](../../app/models.py#L44)
+  [`models.py:44`](../../../../../app/models.py#L44)
 
 - Legacy databases gain both columns; the index name matches SQLAlchemy's default.
-  [`database.py:116`](../../app/database.py#L116)
+  [`database.py:116`](../../../../../app/database.py#L116)
 
 - The single `BookRead` construction in the repo — omission here would null the field everywhere.
-  [`book_service.py:202`](../../app/services/book_service.py#L202)
+  [`book_service.py:202`](../../../../../app/services/book_service.py#L202)
 
 **Filtering**
 
 - Normalize before guarding, so a whitespace-only filter is skipped rather than matching empty.
-  [`book_service.py:272`](../../app/services/book_service.py#L272)
+  [`book_service.py:272`](../../../../../app/services/book_service.py#L272)
 
 - Exposed alongside the existing genre/room/format filters; no frontend consumer yet.
-  [`books.py:30`](../../app/api/books.py#L30)
+  [`books.py:30`](../../../../../app/api/books.py#L30)
 
 **Display — pure functions, so the chip is testable**
 
 - Extras deduped against the primary, so a repeated code cannot inflate the count.
-  [`languages.js:63`](../../frontend/src/utils/languages.js#L63)
+  [`languages.js:63`](../../../../../frontend/src/utils/languages.js#L63)
 
 - Card chip: empty without a primary, which is what hides the chip entirely.
-  [`languages.js:80`](../../frontend/src/utils/languages.js#L80)
+  [`languages.js:80`](../../../../../frontend/src/utils/languages.js#L80)
 
 - Detail view names the extras, and still reports them when no primary was set.
-  [`languages.js:92`](../../frontend/src/utils/languages.js#L92)
+  [`languages.js:92`](../../../../../frontend/src/utils/languages.js#L92)
 
 - Component computeds are one-line delegations — no logic stranded in `.vue` files.
-  [`BookCard.vue:131`](../../frontend/src/components/BookCard.vue#L131)
+  [`BookCard.vue:131`](../../../../../frontend/src/components/BookCard.vue#L131)
 
 **Form binding**
 
 - Combobox returns an object when picked; normalized to a code at payload time.
-  [`AddBookDialog.vue:434`](../../frontend/src/components/AddBookDialog.vue#L434)
+  [`AddBookDialog.vue:434`](../../../../../frontend/src/components/AddBookDialog.vue#L434)
 
 - Edit hydration resolves a stored code back to its shortlist item for display.
-  [`BookDetailDialog.vue:494`](../../frontend/src/components/BookDetailDialog.vue#L494)
+  [`BookDetailDialog.vue:494`](../../../../../frontend/src/components/BookDetailDialog.vue#L494)
 
 **Peripherals**
 
 - Call-number invariance, guarded against a vacuous pass by asserting a real value exists first.
-  [`test_language.py:210`](../../tests/test_language.py#L210)
+  [`test_language.py:210`](../../../../../tests/test_language.py#L210)
 
 - Legacy-upgrade test extended to prove the ALTER path actually ran.
-  [`test_authors_and_publishers.py:389`](../../tests/test_authors_and_publishers.py#L389)
+  [`test_authors_and_publishers.py:389`](../../../../../tests/test_authors_and_publishers.py#L389)
 
 - Frontend tests now reachable by command rather than only by hand.
-  [`package.json:9`](../../frontend/package.json#L9)
+  [`package.json:9`](../../../../../frontend/package.json#L9)
