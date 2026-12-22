@@ -26,6 +26,7 @@ ENV/
 
 # Node / Frontend
 node_modules/
+.pnpm-store/
 dist/
 .vite/
 npm-debug.log*
