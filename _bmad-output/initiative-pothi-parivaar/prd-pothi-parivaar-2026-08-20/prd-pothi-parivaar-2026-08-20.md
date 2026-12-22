@@ -1,4 +1,5 @@
 ---
+type: prd
 title: "PRD: Pothi Parivaar"
 status: final
 created: 2026-08-20

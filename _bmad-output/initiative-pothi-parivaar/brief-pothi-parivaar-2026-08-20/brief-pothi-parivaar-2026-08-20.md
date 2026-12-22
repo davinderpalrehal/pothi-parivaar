@@ -1,4 +1,5 @@
 ---
+type: brief
 title: "Product Brief: Pothi Parivaar"
 status: complete
 created: 2026-08-20

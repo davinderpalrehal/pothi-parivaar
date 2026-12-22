@@ -1,4 +1,5 @@
 ---
+title: 'Pothi Parivaar Architecture Spine'
 name: 'Pothi Parivaar Architecture Spine'
 type: architecture-spine
 purpose: build-substrate
